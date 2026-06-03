@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cipher +7</title>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #2a2a3a;
+    --accent: #00ff9d;
+    --accent2: #ff3e6c;
+    --text: #e8e8f0;
+    --muted: #5a5a7a;
+    --glow: 0 0 20px rgba(0,255,157,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Courier Prime', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,157,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,157,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 10vw, 96px);
+    letter-spacing: 8px;
+    color: var(--accent);
+    text-shadow: var(--glow), 0 0 60px rgba(0,255,157,0.2);
+    line-height: 1;
+    animation: flickerIn 0.8s ease forwards;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    letter-spacing: 6px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(0,255,157,0.1);
+    border: 1px solid rgba(0,255,157,0.3);
+    color: var(--accent);
+    font-size: 11px;
+    letter-spacing: 4px;
+    padding: 4px 12px;
+    margin-top: 12px;
+    text-transform: uppercase;
+  }
+
+  /* Mode switcher */
+  .mode-bar {
+    display: flex;
+    border: 1px solid var(--border);
+    margin-bottom: 32px;
+    overflow: hidden;
+  }
+
+  .mode-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Courier Prime', monospace;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .mode-btn.active {
+    background: rgba(0,255,157,0.08);
+    color: var(--accent);
+  }
+
+  .mode-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  .mode-btn:hover:not(.active) {
+    color: var(--text);
+    background: rgba(255,255,255,0.03);
+  }
+
+  /* Panel */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+
+  .panel::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    background: var(--surface);
+    padding: 0 8px;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 180px;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Courier Prime', monospace;
+    font-size: 14px;
+    line-height: 1.8;
+    resize: vertical;
+    caret-color: var(--accent);
+  }
+
+  textarea::placeholder { color: var(--muted); }
+
+  /* Char counter */
+  .char-count {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-top: 10px;
+    text-align: right;
+  }
+
+  /* Action bar */
+  .action-bar {
+    display: flex;
+    gap: 12px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    flex: 1;
+    min-width: 120px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Courier Prime', monospace;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn:hover {
+    border-color: var(--muted);
+    background: rgba(255,255,255,0.03);
+  }
+
+  .btn-primary {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,255,157,0.05);
+    font-weight: 700;
+  }
+
+  .btn-primary:hover {
+    background: rgba(0,255,157,0.12);
+    box-shadow: var(--glow);
+  }
+
+  .btn-danger {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    background: rgba(255,62,108,0.05);
+  }
+
+  .btn-danger:hover {
+    background: rgba(255,62,108,0.12);
+    box-shadow: 0 0 20px rgba(255,62,108,0.3);
+  }
+
+  /* Output */
+  .output-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 24px;
+    margin-bottom: 16px;
+    position: relative;
+    min-height: 100px;
+    display: none;
+  }
+
+  .output-panel.visible { display: block; }
+
+  .output-panel::before {
+    content: attr(data-label);
+    position: absolute;
+    top: -10px;
+    left: 16px;
+    background: var(--surface);
+    padding: 0 8px;
+    font-size: 10px;
+    letter-spacing: 4px;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .output-text {
+    font-family: 'Courier Prime', monospace;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--accent);
+    word-break: break-word;
+    white-space: pre-wrap;
+  }
+
+  .output-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+    justify-content: flex-end;
+  }
+
+  .btn-sm {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'Courier Prime', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-sm:hover { color: var(--text); border-color: var(--muted); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Courier Prime', monospace;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 12px 20px;
+    box-shadow: var(--glow);
+    opacity: 0;
+    transform: translateY(12px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Stats bar */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 32px;
+  }
+
+  .stat {
+    background: var(--surface);
+    padding: 14px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    line-height: 1;
+  }
+
+  .stat-lbl {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* Shift indicator */
+  .shift-display {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
+    border: 1px solid rgba(0,255,157,0.2);
+    background: rgba(0,255,157,0.04);
+    margin-bottom: 20px;
+  }
+
+  .shift-label {
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .shift-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    color: var(--accent);
+    letter-spacing: 4px;
+  }
+
+  .shift-arrow {
+    font-size: 18px;
+    color: var(--accent);
+    flex: 1;
+    text-align: right;
+  }
+
+  @keyframes flickerIn {
+    0% { opacity: 0; text-shadow: none; }
+    30% { opacity: 1; }
+    35% { opacity: 0.4; }
+    40% { opacity: 1; }
+    100% { opacity: 1; text-shadow: var(--glow), 0 0 60px rgba(0,255,157,0.2); }
+  }
+
+  @keyframes scanline {
+    0% { transform: translateY(-100%); }
+    100% { transform: translateY(100vh); }
+  }
+
+  .scan-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    opacity: 0.03;
+  }
+
+  .scan-overlay::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent);
+    animation: scanline 6s linear infinite;
+  }
+
+  .alphabet-ref {
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 32px;
+    overflow-x: auto;
+  }
+
+  .alpha-title {
+    font-size: 9px;
+    letter-spacing: 4px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .alpha-row {
+    display: flex;
+    gap: 4px;
+    flex-wrap: nowrap;
+    min-width: 560px;
+  }
+
+  .alpha-cell {
+    flex: 1;
+    text-align: center;
+    min-width: 20px;
+  }
+
+  .alpha-orig { font-size: 11px; color: var(--muted); }
+  .alpha-enc  { font-size: 11px; color: var(--accent); font-weight: 700; }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 4px 0;
+  }
+</style>
+</head>
+<body>
+<div class="scan-overlay"></div>
+
+<div class="container">
+  <header>
+    <div class="title">CIPHER</div>
+    <div class="subtitle">Caesar Shift Encryption</div>
+    <div class="badge">⬡ Shift +7 ⬡</div>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-val" id="statChars">0</div>
+      <div class="stat-lbl">Karakter</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="statWords">0</div>
+      <div class="stat-lbl">Kata</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val" id="statLines">0</div>
+      <div class="stat-lbl">Baris</div>
+    </div>
+  </div>
+
+  <!-- Shift indicator -->
+  <div class="shift-display">
+    <div class="shift-label">Geser Alfabet</div>
+    <div class="shift-val">+7</div>
+    <div class="shift-arrow">A → H &nbsp;·&nbsp; B → I &nbsp;·&nbsp; Z → G</div>
+  </div>
+
+  <!-- Mode tabs -->
+  <div class="mode-bar">
+    <button class="mode-btn active" id="encBtn" onclick="setMode('encode')">⬆ Enkripsi</button>
+    <button class="mode-btn" id="decBtn" onclick="setMode('decode')">⬇ Dekripsi</button>
+  </div>
+
+  <!-- Input -->
+  <div class="panel" data-label="Teks Input">
+    <textarea id="inputText" placeholder="Ketik atau tempel paragraf panjang di sini..." spellcheck="false" oninput="updateStats()"></textarea>
+    <div class="char-count"><span id="charDisplay">0</span> karakter</div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="action-bar">
+    <button class="btn btn-primary" onclick="process()">▶ Proses Sekarang</button>
+    <button class="btn" onclick="pasteClipboard()">⎘ Tempel</button>
+    <button class="btn" onclick="loadSample()">✦ Contoh Teks</button>
+    <button class="btn btn-danger" onclick="clearAll()">✕ Hapus</button>
+  </div>
+
+  <!-- Output -->
+  <div class="output-panel" id="outputPanel" data-label="Hasil Output">
+    <div class="output-text" id="outputText"></div>
+    <div class="output-actions">
+      <button class="btn-sm" onclick="copyOutput()">⎘ Salin Hasil</button>
+      <button class="btn-sm" onclick="downloadOutput()">↓ Unduh .txt</button>
+      <button class="btn-sm" onclick="swapTexts()">⇅ Balik Input/Output</button>
+    </div>
+  </div>
+
+  <!-- Alphabet reference -->
+  <div class="alphabet-ref">
+    <div class="alpha-title">Tabel Referensi Huruf — Geser +7</div>
+    <div class="alpha-row" id="alphaOrig"></div>
+    <hr class="divider">
+    <div class="alpha-row" id="alphaEnc"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let mode = 'encode';
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('encBtn').classList.toggle('active', m === 'encode');
+    document.getElementById('decBtn').classList.toggle('active', m === 'decode');
+    const panel = document.getElementById('outputPanel');
+    if (panel.classList.contains('visible')) process();
+  }
+
+  function cipher(text, shift) {
+    return text.split('').map(ch => {
+      if (/[a-zA-Z]/.test(ch)) {
+        const base = ch >= 'a' ? 97 : 65;
+        return String.fromCharCode((ch.charCodeAt(0) - base + shift + 26) % 26 + base);
+      }
+      return ch;
+    }).join('');
+  }
+
+  function process() {
+    const input = document.getElementById('inputText').value;
+    if (!input.trim()) { showToast('⚠ Masukkan teks dahulu'); return; }
+    const shift = mode === 'encode' ? 7 : -7;
+    const result = cipher(input, shift);
+    document.getElementById('outputText').textContent = result;
+    document.getElementById('outputPanel').classList.add('visible');
+    document.getElementById('outputPanel').setAttribute('data-label',
+      mode === 'encode' ? 'Hasil Enkripsi (+7)' : 'Hasil Dekripsi (-7)');
+    showToast(mode === 'encode' ? '✓ Enkripsi selesai' : '✓ Dekripsi selesai');
+  }
+
+  function updateStats() {
+    const t = document.getElementById('inputText').value;
+    document.getElementById('charDisplay').textContent = t.length;
+    document.getElementById('statChars').textContent = t.length;
+    document.getElementById('statWords').textContent = t.trim() ? t.trim().split(/\s+/).length : 0;
+    document.getElementById('statLines').textContent = t ? t.split('\n').length : 0;
+  }
+
+  function clearAll() {
+    document.getElementById('inputText').value = '';
+    document.getElementById('outputPanel').classList.remove('visible');
+    updateStats();
+  }
+
+  function copyOutput() {
+    const text = document.getElementById('outputText').textContent;
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(() => showToast('✓ Disalin ke clipboard'));
+  }
+
+  function downloadOutput() {
+    const text = document.getElementById('outputText').textContent;
+    if (!text) return;
+    const blob = new Blob([text], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `cipher7_${mode}_${Date.now()}.txt`;
+    a.click();
+    showToast('✓ File diunduh');
+  }
+
+  function swapTexts() {
+    const out = document.getElementById('outputText').textContent;
+    if (!out) return;
+    document.getElementById('inputText').value = out;
+    document.getElementById('outputPanel').classList.remove('visible');
+    updateStats();
+    showToast('⇅ Teks dibalik');
+  }
+
+  async function pasteClipboard() {
+    try {
+      const text = await navigator.clipboard.readText();
+      document.getElementById('inputText').value = text;
+      updateStats();
+      showToast('✓ Teks ditempel');
+    } catch {
+      showToast('✕ Tidak dapat akses clipboard');
+    }
+  }
+
+  function loadSample() {
+    const sample = `Indonesia adalah negara kepulauan terbesar di dunia yang terdiri dari lebih dari 17.000 pulau, dengan populasi lebih dari 270 juta jiwa yang tersebar dari Sabang sampai Merauke. Keragaman budaya, bahasa, dan tradisi yang ada di Indonesia menjadikannya salah satu negara yang paling kaya secara kultural di seluruh penjuru bumi.
+
+Setiap daerah memiliki keunikannya masing-masing, mulai dari tarian adat, pakaian tradisional, hingga kuliner khas yang menggugah selera. Semua keberagaman ini hidup berdampingan secara harmonis di bawah semboyan Bhinneka Tunggal Ika, yang berarti berbeda-beda tetapi tetap satu.`;
+    document.getElementById('inputText').value = sample;
+    updateStats();
+    showToast('✦ Contoh teks dimuat');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Build alphabet reference table
+  function buildAlphaTable() {
+    const orig = document.getElementById('alphaOrig');
+    const enc  = document.getElementById('alphaEnc');
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(ch => {
+      const encCh = String.fromCharCode((ch.charCodeAt(0) - 65 + 7) % 26 + 65);
+      orig.innerHTML += `<div class="alpha-cell alpha-orig">${ch}</div>`;
+      enc.innerHTML  += `<div class="alpha-cell alpha-enc">${encCh}</div>`;
+    });
+  }
+
+  buildAlphaTable();
+  updateStats();
+</script>
+</body>
+</html>
